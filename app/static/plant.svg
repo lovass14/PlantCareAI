@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 500">
+  <defs>
+    <g id="leaf">
+      <path fill="currentColor" d="M0 0Q-30-91 127-96Q124 5 0 0"/>
+      <path fill="#fff" opacity=".16" d="M0 0Q-30-91 127-96Q51-62 0 0"/>
+      <path d="M0 0Q48-58 110-88M35-36L41-68M57-54L93-51" fill="none" stroke="#f9f7c7" stroke-width="1.5" opacity=".55"/>
+    </g>
+  </defs>
+  <circle cx="240" cy="248" r="209" fill="#e1e9cf"/>
+  <circle cx="347" cy="119" r="48" fill="#f3c775"/>
+  <ellipse cx="243" cy="458" rx="138" ry="13" fill="#ced7bc"/>
+  <g stroke="#305f3f" fill="none" stroke-width="5" stroke-linecap="round">
+    <path d="M241 360Q241 148 219 84M243 358Q230 256 329 176M231 362Q205 248 119 216"/>
+  </g>
+  <use href="#leaf" transform="translate(224 131) rotate(-27) scale(.83)" color="#659546"/>
+  <use href="#leaf" transform="translate(232 186) scale(-1 1) rotate(9)" color="#286447"/>
+  <use href="#leaf" transform="translate(238 235) rotate(-8) scale(.8)" color="#92ae47"/>
+  <use href="#leaf" transform="translate(266 248) rotate(22) scale(1.05)" color="#235b40"/>
+  <use href="#leaf" transform="translate(179 267) scale(-1 1) rotate(24) scale(.89)" color="#82a844"/>
+  <use href="#leaf" transform="translate(234 324) scale(-1 1) rotate(15) scale(.95)" color="#184935"/>
+  <use href="#leaf" transform="translate(247 328) rotate(31) scale(.9)" color="#59883e"/>
+  <path d="M162 345H318L299 443Q296 461 240 461T181 443Z" fill="#c56c47"/>
+  <path d="M163 350H276L267 450Q263 464 208 458Q184 455 181 443Z" fill="#e28c5e"/>
+  <rect x="153" y="330" width="174" height="33" rx="10" fill="#ed9b70"/>
+  <path d="M166 364H314L312 375H168Z" fill="#a75237" opacity=".5"/>
+</svg>

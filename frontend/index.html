@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlantCare AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <script src="/static/vendor/tailwind.js"></script>
+  <script src="/static/vendor/react.js"></script>
+  <script src="/static/vendor/react-dom.js"></script>
+  <script src="/static/vendor/babel.js"></script>
+  <script src="/static/vendor/lucide.js"></script>
+</head>
+<body class="bg-[#F7F7F2] text-[#252B29]">
+  <div id="root"></div>
+
+  <script src="/static/api.js"></script>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const LucideIcon = ({ name, className = "w-5 h-5" }) => {
+      const ref = useRef(null);
+      useEffect(() => {
+        if (ref.current && window.lucide && window.lucide.icons[name]) {
+          const svg = window.lucide.createElement(window.lucide.icons[name]);
+          svg.setAttribute("class", className);
+          ref.current.innerHTML = "";
+          ref.current.appendChild(svg);
+        }
+      }, [name, className]);
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" />;
+    };
+
+    const Home = (p) => <LucideIcon name="Home" {...p} />;
+    const Sprout = (p) => <LucideIcon name="Sprout" {...p} />;
+    const BookOpen = (p) => <LucideIcon name="BookOpen" {...p} />;
+    const CalendarIcon = (p) => <LucideIcon name="Calendar" {...p} />;
+    const History = (p) => <LucideIcon name="History" {...p} />;
+    const Settings = (p) => <LucideIcon name="Settings" {...p} />;
+    const Search = (p) => <LucideIcon name="Search" {...p} />;
+    const Bell = (p) => <LucideIcon name="Bell" {...p} />;
+    const Plus = (p) => <LucideIcon name="Plus" {...p} />;
+    const Scan = (p) => <LucideIcon name="Scan" {...p} />;
+    const Droplets = (p) => <LucideIcon name="Droplets" {...p} />;
+    const Check = (p) => <LucideIcon name="Check" {...p} />;
+    const ChevronRight = (p) => <LucideIcon name="ChevronRight" {...p} />;
+    const ChevronLeft = (p) => <LucideIcon name="ChevronLeft" {...p} />;
+    const Sparkles = (p) => <LucideIcon name="Sparkles" {...p} />;
+    const Heart = (p) => <LucideIcon name="Heart" {...p} />;
+    const AlertCircle = (p) => <LucideIcon name="AlertCircle" {...p} />;
+    const Upload = (p) => <LucideIcon name="Upload" {...p} />;
+    const Camera = (p) => <LucideIcon name="Camera" {...p} />;
+    const Send = (p) => <LucideIcon name="Send" {...p} />;
+    const Trash2 = (p) => <LucideIcon name="Trash2" {...p} />;
+    const Edit3 = (p) => <LucideIcon name="Edit3" {...p} />;
+    const X = (p) => <LucideIcon name="X" {...p} />;
+    const ArrowLeft = (p) => <LucideIcon name="ArrowLeft" {...p} />;
+    const CheckCircle2 = (p) => <LucideIcon name="CheckCircle2" {...p} />;
+    const Info = (p) => <LucideIcon name="Info" {...p} />;
+    const Sun = (p) => <LucideIcon name="Sun" {...p} />;
+    const Moon = (p) => <LucideIcon name="Moon" {...p} />;
+    const Volume2 = (p) => <LucideIcon name="Volume2" {...p} />;
+    const VolumeX = (p) => <LucideIcon name="VolumeX" {...p} />;
+    const Eye = (p) => <LucideIcon name="Eye" {...p} />;
+    const Layers = (p) => <LucideIcon name="Layers" {...p} />;
+    const RefreshCw = (p) => <LucideIcon name="RefreshCw" {...p} />;
+    const ShieldCheck = (p) => <LucideIcon name="ShieldCheck" {...p} />;
+    const MessageCircle = (p) => <LucideIcon name="MessageCircle" {...p} />;
+    const Filter = (p) => <LucideIcon name="Filter" {...p} />;
+    const SlidersHorizontal = (p) => <LucideIcon name="SlidersHorizontal" {...p} />;
+
+
+const COLORS = {
+  bgDay: '#F7F7F2',
+  bgEvening: '#F2EFE6',
+  surface: '#FFFFFF',
+  primary: '#187C7D',
+  primaryLight: '#E1F0ED',
+  sage: '#C6D9C5',
+  mint: '#EAF4EA',
+  peach: '#F5D7C6',
+  pink: '#F4E1E5',
+  butter: '#F8EBC4',
+  textMain: '#252B29',
+  textSecondary: '#858C87',
+};
+
+const MASCOT_TIPS = [
+  "Монстера обожает тёплый душ раз в две недели — так её листья лучше дышат!",
+  "Калатея сворачивает листья на ночь, словно складывает ладошки перед сном.",
+  "Проверяй влажность грунта фалангой пальца перед поливом — корни любят воздух.",
+  "Протирай пыль с крупных листьев влажной мягкой тканью для лучшего фотосинтеза.",
+  "Сквозняки — главный враг тропических растений, особенно после полива."
+];
+
+
+
+const CATALOG_PLANTS = [
+  {
+    id: 'c1',
+    name: 'Спатифиллум Уоллиса',
+    species: 'Spathiphyllum wallisii',
+    difficulty: 'Просто',
+    intervalDays: 4,
+    tag: 'Очищает воздух',
+    image: 'https://images.unsplash.com/photo-1593691509543-c55fb32d8de5?auto=format&fit=crop&w=800&q=80',
+    personality: 'Подскажет о жажде'
+  },
+  {
+    id: 'c2',
+    name: 'Замиокулькас Замиелистный',
+    species: 'Zamioculcas zamiifolia',
+    difficulty: 'Неубиваемое',
+    intervalDays: 12,
+    tag: 'Для новичков',
+    image: 'https://images.unsplash.com/photo-1632207691143-643e2a9a9361?auto=format&fit=crop&w=800&q=80',
+    personality: 'Хранит воду в клубнях'
+  },
+  {
+    id: 'c3',
+    name: 'Сансевиерия Трёхполосная',
+    species: 'Sansevieria trifasciata',
+    difficulty: 'Просто',
+    intervalDays: 14,
+    tag: 'Теневыносливое',
+    image: 'https://images.unsplash.com/photo-1599598425947-5202edd56fdb?auto=format&fit=crop&w=800&q=80',
+    personality: 'Железный характер'
+  },
+  {
+    id: 'c4',
+    name: 'Пилея Пеперомиевидная',
+    species: 'Pilea peperomioides',
+    difficulty: 'Средне',
+    intervalDays: 5,
+    tag: 'Kawaii-фаворит',
+    image: 'https://images.unsplash.com/photo-1614594895304-fe7116ac3b58?auto=format&fit=crop&w=800&q=80',
+    personality: 'Любит крутиться к солнцу'
+  }
+];
+
+
+
+const playGardenSound = (type, enabled) => {
+  if (!enabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    const now = ctx.currentTime;
+    if (type === 'water') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.16);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now);
+      osc.stop(now + 0.23);
+    } else if (type === 'chime') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.setValueAtTime(880, now + 0.1);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    } else if (type === 'pop') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+  } catch (e) {
+  }
+};
+
+const TODAY_STR = new Date().toLocaleDateString('sv-SE');
+
+function addDays(dateStr, days) {
+  const d = new Date(dateStr + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + Number(days));
+  return d.toISOString().split('T')[0];
+}
+
+function diffDays(targetStr, baseStr = TODAY_STR) {
+  const t = new Date(targetStr + 'T12:00:00');
+  const b = new Date(baseStr + 'T12:00:00');
+  return Math.round((t - b) / (1000 * 60 * 60 * 24));
+}
+
+function formatRuDate(dateStr) {
+  const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const d = new Date(dateStr + 'T12:00:00');
+  return `${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+function RostikMascot({
+  mood = 'happy',
+  size = 110,
+  interactive = false,
+  onPoke,
+  className = ''
+}) {
+  const [eyeOffset, setEyeOffset] = useState({ x: 0, y: 0 });
+  const [blink, setBlink] = useState(false);
+  const [poked, setPoked] = useState(false);
+  const mascotRef = useRef(null);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setBlink(true);
+      setTimeout(() => setBlink(false), 160);
+    }, 4200);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (!interactive) return;
+    const handleMove = (e) => {
+      if (!mascotRef.current) return;
+      const rect = mascotRef.current.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = Math.max(-2.5, Math.min(2.5, (e.clientX - cx) / 90));
+      const dy = Math.max(-2, Math.min(2, (e.clientY - cy) / 90));
+      setEyeOffset({ x: dx, y: dy });
+    };
+    window.addEventListener('mousemove', handleMove);
+    return () => window.removeEventListener('mousemove', handleMove);
+  }, [interactive]);
+
+  const handleClick = () => {
+    setPoked(true);
+    setTimeout(() => setPoked(false), 650);
+    if (onPoke) onPoke();
+  };
+
+  return (
+    <div
+      ref={mascotRef}
+      onClick={handleClick}
+      className={`relative inline-flex items-center justify-center select-none ${interactive ? 'cursor-pointer' : ''} ${className}`}
+      style={{ width: size, height: size }}
+      title={interactive ? 'Нажми на Ростика, чтобы получить совет!' : 'Ростик — твой ботанический компаньон'}
+    >
+      {poked && (
+        <div className="absolute inset-0 pointer-events-none">
+          <span className="absolute -top-2 left-3 w-2 h-2 rounded-full bg-[#F8EBC4] animate-ping" />
+          <span className="absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-[#C6D9C5] animate-ping" />
+          <span className="absolute bottom-4 -left-1 w-2 h-2 rounded-full bg-[#F5D7C6] animate-ping" />
+        </div>
+      )}
+
+      <svg
+        viewBox="0 0 140 140"
+        width={size}
+        height={size}
+        className={`overflow-visible transition-transform duration-300 ${
+          poked || mood === 'excited' ? 'animate-bounce' : 'animate-[floatSlow_4s_ease-in-out_infinite]'
+        }`}
+      >
+        <defs>
+          <radialGradient id="rostikBody" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#F4FAF3" />
+            <stop offset="65%" stopColor="#D8EAD6" />
+            <stop offset="100%" stopColor="#B8D2B7" />
+          </radialGradient>
+          <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#46A094" />
+            <stop offset="100%" stopColor="#187C7D" />
+          </linearGradient>
+        </defs>
+
+        <ellipse cx="70" cy="127" rx="34" ry="7" fill="#252B29" opacity="0.08" />
+
+        <g className="origin-[70px_42px] animate-[leafSway_3.5s_ease-in-out_infinite]">
+          <path d="M70 43 C70 33, 69 27, 70 21" stroke="#187C7D" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+          <path
+            d="M69 25 C55 12, 41 19, 46 31 C51 39, 63 34, 69 25 Z"
+            fill="url(#leafGrad)"
+          />
+          <path d="M67 26 C59 23, 53 25, 49 28" stroke="#E1F0ED" strokeWidth="1.2" strokeLinecap="round" fill="none" opacity="0.7" />
+          <path
+            d="M71 23 C84 9, 99 16, 94 28 C89 36, 77 32, 71 23 Z"
+            fill="url(#leafGrad)"
+          />
+          <path d="M73 24 C81 21, 87 23, 91 26" stroke="#E1F0ED" strokeWidth="1.2" strokeLinecap="round" fill="none" opacity="0.7" />
+        </g>
+
+        {mood === 'excited' || poked ? (
+          <>
+            <path d="M35 76 C22 64, 24 52, 34 58" stroke="#C6D9C5" strokeWidth="9" strokeLinecap="round" fill="none" />
+            <path d="M105 76 C118 64, 116 52, 106 58" stroke="#C6D9C5" strokeWidth="9" strokeLinecap="round" fill="none" />
+          </>
+        ) : (
+          <>
+            <ellipse cx="32" cy="84" rx="8" ry="6" transform="rotate(-20 32 84)" fill="#C6D9C5" />
+            <ellipse cx="108" cy="84" rx="8" ry="6" transform="rotate(20 108 84)" fill="#C6D9C5" />
+          </>
+        )}
+
+        <ellipse cx="55" cy="121" rx="9" ry="5.5" fill="#B5CEB4" />
+        <ellipse cx="85" cy="121" rx="9" ry="5.5" fill="#B5CEB4" />
+
+        <path
+          d="M70 40 C98 40, 112 62, 110 90 C108 113, 92 122, 70 122 C48 122, 32 113, 30 90 C28 62, 42 40, 70 40 Z"
+          fill="url(#rostikBody)"
+          stroke="#B5CEB4"
+          strokeWidth="1.5"
+        />
+
+        <ellipse cx="70" cy="96" rx="22" ry="16" fill="#FFFFFF" opacity="0.45" />
+
+        <ellipse cx="47" cy="85" rx="7.5" ry="4.5" fill="#F2B8B5" opacity="0.65" />
+        <ellipse cx="93" cy="85" rx="7.5" ry="4.5" fill="#F2B8B5" opacity="0.65" />
+
+        {mood === 'sleepy' ? (
+          <g stroke="#252B29" strokeWidth="2.5" strokeLinecap="round" fill="none">
+            <path d="M48 76 Q54 81 60 76" />
+            <path d="M80 76 Q86 81 92 76" />
+            <text x="103" y="54" fill="#187C7D" stroke="none" fontSize="12" fontWeight="700" opacity="0.75">zZ</text>
+          </g>
+        ) : blink ? (
+          <g stroke="#252B29" strokeWidth="2.5" strokeLinecap="round">
+            <line x1="48" y1="75" x2="60" y2="75" />
+            <line x1="80" y1="75" x2="92" y2="75" />
+          </g>
+        ) : (
+          <g transform={`translate(${eyeOffset.x}, ${eyeOffset.y})`}>
+            <circle cx="54" cy="74" r={mood === 'surprised' ? 7 : 6} fill="#252B29" />
+            <circle cx="52" cy="71.8" r="2.2" fill="#FFFFFF" />
+            <circle cx="56" cy="75.5" r="1" fill="#FFFFFF" opacity="0.8" />
+            <circle cx="86" cy="74" r={mood === 'surprised' ? 7 : 6} fill="#252B29" />
+            <circle cx="84" cy="71.8" r="2.2" fill="#FFFFFF" />
+            <circle cx="88" cy="75.5" r="1" fill="#FFFFFF" opacity="0.8" />
+          </g>
+        )}
+
+        {mood === 'happy' || mood === 'caring' ? (
+          <path d="M64 84 Q70 89 76 84" stroke="#252B29" strokeWidth="2.3" strokeLinecap="round" fill="none" />
+        ) : mood === 'excited' || poked ? (
+          <path d="M63 83 Q70 93 77 83 Z" fill="#E88B84" stroke="#252B29" strokeWidth="1.8" />
+        ) : mood === 'surprised' ? (
+          <circle cx="70" cy="86" r="3.8" fill="#E88B84" stroke="#252B29" strokeWidth="1.8" />
+        ) : mood === 'sad' ? (
+          <path d="M64 88 Q70 83 76 88" stroke="#252B29" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        ) : mood === 'curious' ? (
+          <path d="M66 85 Q70 87 74 84" stroke="#252B29" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        ) : (
+          <line x1="66" y1="85" x2="74" y2="85" stroke="#252B29" strokeWidth="2.2" strokeLinecap="round" />
+        )}
+
+        {mood === 'curious' && (
+          <g transform="translate(88, 76)">
+            <circle cx="14" cy="14" r="11" fill="#E1F0ED" fillOpacity="0.65" stroke="#187C7D" strokeWidth="2.8" />
+            <line x1="22" y1="22" x2="31" y2="31" stroke="#187C7D" strokeWidth="3.5" strokeLinecap="round" />
+          </g>
+        )}
+
+        {mood === 'caring' && (
+          <g transform="translate(92, 74)">
+            <rect x="6" y="10" width="18" height="14" rx="4" fill="#187C7D" />
+            <path d="M24 14 L33 8 L33 13 L24 19" fill="#187C7D" />
+            <path d="M6 12 C0 12, 0 22, 6 22" stroke="#187C7D" strokeWidth="2.5" fill="none" />
+            <circle cx="35" cy="18" r="2" fill="#63B3ED" className="animate-ping" />
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+function DewdropCompanion({ size = 44 }) {
+  return (
+    <svg viewBox="0 0 60 60" width={size} height={size} className="animate-[floatSlow_3.2s_ease-in-out_infinite]">
+      <path d="M30 8 C30 8, 48 28, 48 40 C48 50, 40 56, 30 56 C20 56, 12 50, 12 40 C12 28, 30 8, 30 8 Z" fill="#D6EEF8" stroke="#90CDF4" strokeWidth="1.5" />
+      <circle cx="24" cy="39" r="2.5" fill="#252B29" />
+      <circle cx="36" cy="39" r="2.5" fill="#252B29" />
+      <path d="M27 44 Q30 47 33 44" stroke="#252B29" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      <ellipse cx="20" cy="42" rx="3" ry="1.8" fill="#F2B8B5" opacity="0.6" />
+      <ellipse cx="40" cy="42" rx="3" ry="1.8" fill="#F2B8B5" opacity="0.6" />
+    </svg>
+  );
+}
+
+function FireflyCompanion({ size = 46 }) {
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} className="animate-[floatSlow_2.8s_ease-in-out_infinite]">
+      <circle cx="32" cy="34" r="22" fill="#F8EBC4" opacity="0.55" />
+      <ellipse cx="20" cy="26" rx="8" ry="5" transform="rotate(-25 20 26)" fill="#FFFFFF" opacity="0.85" />
+      <ellipse cx="44" cy="26" rx="8" ry="5" transform="rotate(25 44 26)" fill="#FFFFFF" opacity="0.85" />
+      <circle cx="32" cy="34" r="12" fill="#F6D88C" stroke="#D69E2E" strokeWidth="1.5" />
+      <circle cx="28" cy="33" r="2" fill="#252B29" />
+      <circle cx="36" cy="33" r="2" fill="#252B29" />
+      <path d="M29 38 Q32 40 35 38" stroke="#252B29" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
+function SproutGrowthIllustration() {
+  return (
+    <div className="relative w-32 h-28 mx-auto flex items-end justify-center">
+      <svg viewBox="0 0 120 100" className="w-full h-full overflow-visible">
+        <ellipse cx="60" cy="88" rx="38" ry="9" fill="#D9CBB8" />
+        <ellipse cx="60" cy="86" rx="28" ry="6" fill="#B59E84" />
+        <path
+          d="M60 86 Q58 64 60 44"
+          stroke="#187C7D"
+          strokeWidth="4"
+          strokeLinecap="round"
+          fill="none"
+          className="animate-[growStem_2s_ease-out_forwards]"
+        />
+        <path
+          d="M60 56 C44 44, 34 52, 42 62 C48 68, 56 62, 60 56 Z"
+          fill="#46A094"
+          className="origin-[60px_56px] animate-[leafPop_1.8s_ease-out_forwards]"
+        />
+        <path
+          d="M60 48 C76 36, 86 44, 78 54 C72 60, 64 54, 60 48 Z"
+          fill="#187C7D"
+          className="origin-[60px_48px] animate-[leafPop_2.1s_ease-out_forwards]"
+        />
+      </svg>
+    </div>
+  );
+}
+
+function WateringCelebration({ plantName, onDone }) {
+  useEffect(() => {
+    const timer = setTimeout(onDone, 1850);
+    return () => clearTimeout(timer);
+  }, [onDone]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252B29]/20 backdrop-blur-[2px] animate-fadeIn">
+      <div className="bg-white rounded-[32px] p-7 shadow-2xl border border-[#E1F0ED] max-w-xs w-full mx-4 text-center relative overflow-hidden">
+        <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-[#E1F0ED]/60 blur-xl" />
+        <div className="relative flex justify-center items-center mb-3">
+          <RostikMascot mood="excited" size={96} />
+          <div className="absolute right-6 top-2 animate-bounce">
+            <div className="w-11 h-11 rounded-2xl bg-[#E1F0ED] flex items-center justify-center text-[#187C7D] shadow-sm">
+              <Droplets className="w-6 h-6" />
+            </div>
+          </div>
+        </div>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF4EA] text-[#187C7D] text-xs font-semibold mb-2">
+          <Check className="w-3.5 h-3.5" /> Полив выполнен!
+        </div>
+        <h4 className="text-lg font-bold text-[#252B29]">{plantName}</h4>
+        <p className="text-xs text-[#858C87] mt-1">График полива автоматически пересчитан</p>
+      </div>
+    </div>
+  );
+}
+
+function Account() {
+  const [account, setAccount] = useState(null);
+  const [busy, setBusy] = useState(true);
+  const [register, setRegister] = useState(false);
+  const [error, setError] = useState("");
+
+  async function enter(user) {
+    if (user.login) {
+      const plants = await api("plants");
+      const [analyses, telegram] = await Promise.all([api("analyses"), api("telegram")]);
+      setAccount({ login: user.login, plants: plants.map(displayPlant), analyses, telegram });
+    }
+  }
+
+  useEffect(() => {
+    const reset = () => {
+      setAccount(null);
+      setRegister(false);
+      setError("");
+    };
+    window.addEventListener("session-ended", reset);
+    api("auth/me").then(enter).catch(() => setError("Не удалось загрузить аккаунт"))
+      .finally(() => setBusy(false));
+    return () => window.removeEventListener("session-ended", reset);
+  }, []);
+
+  async function submit(event) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setError("");
+    try {
+      const user = await api(register ? "auth/register" : "auth/login", "POST", data);
+      await enter(user);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (account) return <App account={account} onLogout={async () => {
+    await api("auth/logout", "POST");
+    window.dispatchEvent(new Event("session-ended"));
+  }} />;
+
+  const inputStyle = "w-full bg-[#F7F7F2] border border-[#E6EAE4] rounded-2xl px-4 py-3 mt-1 outline-none focus:border-[#187C7D]";
+  return (
+    <main className="min-h-screen flex items-center justify-center p-4" style={{fontFamily: "Manrope, sans-serif"}}>
+      <form className="bg-white rounded-[32px] max-w-md w-full p-6 border border-[#E6EAE4] shadow-sm space-y-4" onSubmit={submit}>
+        <div className="flex items-center gap-3">
+          <RostikMascot mood="happy" size={72} />
+          <div>
+            <div className="text-sm font-bold text-[#187C7D]">PlantCare AI</div>
+            <h1 className="text-xl font-extrabold">{register ? "Регистрация" : "Вход в аккаунт"}</h1>
+          </div>
+        </div>
+        <label className="block text-sm font-bold">Логин
+          <input name="login" autoComplete="username" required maxLength={100} className={inputStyle} />
+        </label>
+        <label className="block text-sm font-bold">Пароль
+          <input name="password" type="password" required maxLength={256}
+            autoComplete={register ? "new-password" : "current-password"} className={inputStyle} />
+        </label>
+        {error && <p role="alert" className="text-sm text-[#B85D3B]">{error}</p>}
+        <button type="submit" disabled={busy} className="w-full bg-[#187C7D] text-white rounded-2xl py-3 font-bold hover:bg-[#136667] disabled:opacity-60">
+          {register ? "Зарегистрироваться" : "Войти"}
+        </button>
+        <button type="button" disabled={busy} className="w-full text-sm font-bold text-[#187C7D]"
+          onClick={() => {setRegister(!register); setError("");}}>
+          {register ? "Уже есть аккаунт? Войти" : "Создать аккаунт"}
+        </button>
+      </form>
+    </main>
+  );
+}
+
+function App({ account, onLogout }) {
+  const [activeTab, setActiveTab] = useState('overview');
+  const [plants, setPlants] = useState(account.plants);
+  const [analyses, setAnalyses] = useState(account.analyses);
+  const [historyPlant, setHistoryPlant] = useState("");
+  const byPlant = new Map(plants.map(p => [p.id, p]));
+  const previous = new Map();
+  const history = analyses.filter(row => byPlant.has(row.plantId)).reverse().map(row => {
+    const item = displayAnalysis(row, byPlant.get(row.plantId), previous.get(row.plantId));
+    previous.set(row.plantId, item);
+    return item;
+  }).reverse();
+  const visibleHistory = history.filter(item => !historyPlant || item.plantId === historyPlant);
+  const [selectedPlantId, setSelectedPlantId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('nextWater');
+
+  const [eveningMode, setEveningMode] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [tipIndex, setTipIndex] = useState(0);
+  const [wateringPlantName, setWateringPlantName] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingPlant, setEditingPlant] = useState(null);
+  const [selectedHistoryItem, setSelectedHistoryItem] = useState(null);
+  const [compareSlider, setCompareSlider] = useState(50);
+
+  const userName = account.login;
+  const [telegram, setTelegram] = useState(account.telegram);
+  const [link, setLink] = useState("");
+  const [savingTelegram, setSavingTelegram] = useState(false);
+  const { connected: telegramConnected, handle: telegramHandle, enabled: tgRemindersEnabled } = telegram;
+
+  const [file, setFile] = useState(null);
+  const [uploadedPreview, setUploadedPreview] = useState(null);
+  useEffect(() => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setUploadedPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  const [targetId, setTargetId] = useState("");
+  const analysisTargetPlantId = byPlant.has(targetId) ? targetId : plants[0]?.id || "";
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [scanProgress, setScanProgress] = useState(0);
+  const [analysisResult, setAnalysisResult] = useState(null);
+  const [showOpenCvZones, setShowOpenCvZones] = useState(true);
+  const [checkedSteps, setCheckedSteps] = useState({});
+
+  const [calendarDayOffset, setCalendarDayOffset] = useState(0);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3200);
+  };
+
+  useEffect(() => {
+    if (activeTab !== "settings" || savingTelegram) return;
+    let cancelled = false;
+    async function refresh() {
+      try {
+        const status = await api("telegram");
+        if (cancelled) return;
+        setTelegram(status);
+        if (status.connected && link) {
+          setLink("");
+          playGardenSound("chime", soundEnabled);
+          showToast("Telegram подключён");
+        }
+      } catch {
+        if (!cancelled) setTelegram(prev => ({ ...prev, available: false }));
+      }
+    }
+    refresh();
+    const timer = link && setInterval(refresh, 3000);
+    const expiry = link && setTimeout(() => setLink(""), 600000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      clearTimeout(expiry);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [activeTab, link, savingTelegram]);
+
+  async function changeTelegram(method, data) {
+    setSavingTelegram(true);
+    try {
+      if (method === "POST") {
+        const result = await api("telegram/link", method);
+        setLink(result.url);
+        showToast("Откройте ссылку и нажмите «Запустить» в Telegram");
+      } else {
+        setTelegram(await api("telegram", method, data));
+        setLink("");
+        showToast(method === "DELETE" ? "Telegram отключён" : "Настройки сохранены");
+      }
+    } catch (error) {
+      showToast(error.message);
+    } finally {
+      setSavingTelegram(false);
+    }
+  }
+
+  const enrichedPlants = plants.map((p) => {
+    const nextWaterDate = p.nextWaterDate;
+    const daysLeft = diffDays(nextWaterDate, TODAY_STR);
+    const latest = previous.get(p.id);
+    const events = history.filter(item => item.plantId === p.id).map(item => ({
+      id: item.id, title: item.condition, date: item.date, desc: item.summary, type: "analysis", time: Date.parse(item.createdAt)
+    }));
+    return { ...p, nextWaterDate, daysLeft, timeline: [...events, ...p.timeline].sort((a,b) => b.time - a.time),
+      ...(latest && { status: latest.demo || latest.lowConfidence ? "unknown" : latest.class_id,
+        demo: latest.demo, statusLabel: latest.condition, confidence: latest.confidence,
+        aiSummary: latest.date + " · " + latest.summary }) };
+  });
+
+  const dueTodayOrOverdue = enrichedPlants.filter((p) => p.daysLeft <= 0);
+  const upcomingPlants = [...enrichedPlants].sort((a, b) => a.daysLeft - b.daysLeft);
+
+  const harmonyScore = plants.length === 0
+    ? 100
+    : Math.max(
+        45,
+        Math.round(
+          plants.reduce((acc, p) => {
+            const dLeft = diffDays(p.nextWaterDate, TODAY_STR);
+            let s = p.status === 'healthy' ? 100 : 82;
+            if (dLeft < 0) s -= 15;
+            return acc + s;
+          }, 0) / plants.length
+        )
+      );
+
+  const handleConfirmWatering = async (plantId) => {
+    try {
+      const updated = displayPlant(await api("plants/" + plantId + "/water", "POST"));
+      setPlants(prev => prev.map(p => p.id === plantId ? updated : p));
+      playGardenSound("water", soundEnabled);
+      setWateringPlantName(updated.name);
+    } catch (error) {
+      showToast(error.message);
+    }
+  };
+
+  const handleDeletePlant = async (plantId) => {
+    try {
+      await api("plants/" + plantId, "DELETE");
+      playGardenSound("pop", soundEnabled);
+      setPlants(prev => prev.filter(p => p.id !== plantId));
+      setAnalyses(prev => prev.filter(row => row.plantId !== plantId));
+      if (historyPlant === plantId) setHistoryPlant("");
+      if (selectedHistoryItem?.plantId === plantId) setSelectedHistoryItem(null);
+      if (analysisTargetPlantId === plantId) resetUpload("");
+      setSelectedPlantId(null);
+      setActiveTab("plants");
+      showToast("Растение удалено из коллекции");
+    } catch (error) {
+      showToast(error.message);
+    }
+  };
+
+  const handleSavePlant = async (formData) => {
+    const id = editingPlant?.id;
+    const saved = displayPlant(await api(id ? "plants/" + id : "plants", id ? "PUT" : "POST", formData));
+    setPlants(prev => id ? prev.map(p => p.id === id ? saved : p) : [saved, ...prev]);
+    setEditingPlant(null);
+    setIsAddModalOpen(false);
+    playGardenSound("chime", soundEnabled);
+    showToast(id ? "Карточка растения обновлена" : "Растение добавлено в коллекцию");
+  };
+
+  const handleAddFromCatalog = (item) => {
+    setEditingPlant({ ...item, id: null, lastWatered: TODAY_STR });
+    setIsAddModalOpen(true);
+  };
+
+
+  function resetUpload(id) {
+    setTargetId(id);
+    setAnalysisResult(null);
+    setFile(null);
+    setUploadedPreview(null);
+  }
+
+  function selectPhoto(photo) {
+    if (!photo || isAnalyzing) return;
+    resetUpload(analysisTargetPlantId);
+    if (!["image/jpeg", "image/png"].includes(photo.type) || (photo.name && !/\.(jpe?g|png)$/i.test(photo.name))) {
+      return showToast("Поддерживаются только JPG, JPEG и PNG");
+    }
+    if (!photo.size || photo.size > 10 * 1024 * 1024) return showToast("Выберите непустое фото до 10 МБ");
+    setFile(photo);
+  }
+
+  async function startAiScan() {
+    const plant = byPlant.get(analysisTargetPlantId);
+    if (!plant) return showToast("Сначала добавьте растение");
+    if (!file || isAnalyzing) return;
+    playGardenSound("pop", soundEnabled);
+    setIsAnalyzing(true);
+    setAnalysisResult(null);
+    setScanProgress(0);
+    setCheckedSteps({});
+    const timer = setInterval(() => setScanProgress(prev => Math.min(prev + 10, 100)), 220);
+    try {
+      const [row] = await Promise.all([
+        api("plants/" + plant.id + "/analyses", "POST", file),
+        new Promise(resolve => setTimeout(resolve, 2400)),
+      ]);
+      setAnalyses(prev => [row, ...prev]);
+      setAnalysisResult(displayAnalysis(row, plant, previous.get(plant.id)));
+      showToast("Фото сохранено. Анализ завершён");
+      setScanProgress(100);
+      playGardenSound("chime", soundEnabled);
+    } catch (error) {
+      showToast(error.message);
+    } finally {
+      clearInterval(timer);
+      setIsAnalyzing(false);
+    }
+  }
+
+
+  const openPlantProfile = (plantId) => {
+    playGardenSound('pop', soundEnabled);
+    setSelectedPlantId(plantId);
+    setActiveTab('profile');
+  };
+
+  const navItems = [
+    { id: 'overview', label: 'Главная', icon: Home },
+    { id: 'plants', label: 'Мои растения', icon: Sprout },
+    { id: 'catalog', label: 'Каталог', icon: BookOpen },
+    { id: 'analysis', label: 'AI-анализ', icon: Scan },
+    { id: 'schedule', label: 'График полива', icon: CalendarIcon },
+    { id: 'history', label: 'История', icon: History },
+    { id: 'settings', label: 'Настройки', icon: Settings }
+  ];
+
+  const filteredPlants = enrichedPlants
+    .filter((p) => {
+      const q = searchQuery.toLowerCase();
+      const matchesText =
+        p.name.toLowerCase().includes(q) ||
+        p.species.toLowerCase().includes(q) ||
+        p.location.toLowerCase().includes(q);
+      if (!matchesText) return false;
+      if (statusFilter === 'healthy') return p.status === 'healthy';
+      if (statusFilter === 'attention') return !['healthy','unknown'].includes(p.status);
+      if (statusFilter === 'water') return p.daysLeft <= 1;
+      return true;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'nextWater') return a.daysLeft - b.daysLeft;
+      if (sortBy === 'name') return a.name.localeCompare(b.name);
+      return b.confidence - a.confidence;
+    });
+
+  const activeProfilePlant = enrichedPlants.find((p) => p.id === selectedPlantId);
+
+  return (
+    <div
+      className="min-h-screen transition-colors duration-700 text-[#252B29] relative overflow-x-hidden font-sans"
+      style={{
+        backgroundColor: eveningMode ? COLORS.bgEvening : COLORS.bgDay,
+        fontFamily: "'Manrope', 'Nunito Sans', system-ui, sans-serif"
+      }}
+    >
+      <svg className="fixed inset-0 w-full h-full pointer-events-none opacity-[0.03] z-0">
+        <filter id="paperNoise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#paperNoise)" />
+      </svg>
+
+      <div className="fixed top-[-120px] right-[-80px] w-[420px] h-[420px] rounded-full bg-[#C6D9C5]/30 blur-3xl pointer-events-none z-0" />
+      <div className="fixed bottom-[-120px] left-[12%] w-[360px] h-[360px] rounded-full bg-[#F5D7C6]/25 blur-3xl pointer-events-none z-0" />
+
+      {eveningMode && (
+        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+          <span className="absolute top-[18%] left-[28%] w-2 h-2 rounded-full bg-[#F8EBC4] shadow-[0_0_14px_#F6AD55] animate-pulse" />
+          <span className="absolute top-[42%] right-[16%] w-2.5 h-2.5 rounded-full bg-[#F8EBC4] shadow-[0_0_16px_#F6AD55] animate-bounce" />
+          <span className="absolute bottom-[25%] left-[62%] w-2 h-2 rounded-full bg-[#F8EBC4] shadow-[0_0_12px_#F6AD55] animate-ping" />
+        </div>
+      )}
+
+      <style>{`
+        @keyframes floatSlow {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-5px); }
+        }
+        @keyframes leafSway {
+          0%, 100% { transform: rotate(-2deg); }
+          50% { transform: rotate(3deg); }
+        }
+        @keyframes scanBeam {
+          0% { top: 8%; }
+          50% { top: 88%; }
+          100% { top: 8%; }
+        }
+        @keyframes growStem {
+          from { stroke-dasharray: 60; stroke-dashoffset: 60; }
+          to { stroke-dasharray: 60; stroke-dashoffset: 0; }
+        }
+        @keyframes leafPop {
+          0% { transform: scale(0); opacity: 0; }
+          100% { transform: scale(1); opacity: 1; }
+        }
+      `}</style>
+
+      {wateringPlantName && (
+        <WateringCelebration
+          plantName={wateringPlantName}
+          onDone={() => setWateringPlantName(null)}
+        />
+      )}
+
+      {toast && (
+        <div className="fixed top-5 right-5 z-50 flex items-center gap-2.5 bg-white/95 backdrop-blur-md border border-[#C6D9C5] px-4 py-3 rounded-2xl shadow-lg animate-[floatSlow_0.4s_ease-out]">
+          <div className="w-6 h-6 rounded-full bg-[#EAF4EA] text-[#187C7D] flex items-center justify-center">
+            <Sparkles className="w-3.5 h-3.5" />
+          </div>
+          <span className="text-sm font-medium text-[#252B29]">{toast}</span>
+        </div>
+      )}
+
+      <div className="relative z-10 flex min-h-screen">
+        <aside className="hidden md:flex md:w-20 lg:w-64 flex-col justify-between bg-white/85 backdrop-blur-md border-r border-[#E6EAE4] p-4 lg:p-5 sticky top-0 h-screen">
+          <div>
+            <div
+              onClick={() => setActiveTab('overview')}
+              className="flex items-center gap-3 px-2 py-2 mb-6 cursor-pointer group"
+            >
+              <div className="w-10 h-10 rounded-2xl bg-[#E1F0ED] flex items-center justify-center text-[#187C7D] group-hover:scale-105 transition-transform">
+                <Sprout className="w-6 h-6" />
+              </div>
+              <div className="hidden lg:block">
+                <div className="font-extrabold text-lg tracking-tight text-[#252B29] leading-none">
+                  PlantCare <span className="text-[#187C7D]">AI</span>
+                </div>
+                <span className="text-[11px] text-[#858C87] font-medium">
+                  botanical companion
+                </span>
+              </div>
+            </div>
+
+            <nav className="space-y-1.5">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive =
+                  activeTab === item.id ||
+                  (activeTab === 'profile' && item.id === 'plants');
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      playGardenSound('pop', soundEnabled);
+                      setActiveTab(item.id);
+                    }}
+                    className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all duration-200 ${
+                      isActive
+                        ? 'bg-[#187C7D] text-white shadow-md shadow-[#187C7D]/20'
+                        : 'text-[#5C6460] hover:bg-[#EAF4EA]/70 hover:text-[#252B29]'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5 shrink-0" />
+                    <span className="hidden lg:inline">{item.label}</span>
+                    {item.id === 'schedule' && dueTodayOrOverdue.length > 0 && (
+                      <span
+                        className={`hidden lg:inline-flex ml-auto text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                          isActive
+                            ? 'bg-white/20 text-white'
+                            : 'bg-[#F5D7C6] text-[#252B29]'
+                        }`}
+                      >
+                        {dueTodayOrOverdue.length}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="space-y-3">
+            <div className="hidden lg:flex flex-col items-center bg-gradient-to-b from-[#EAF4EA]/80 to-[#F7F7F2] rounded-3xl p-3.5 border border-[#C6D9C5]/50 text-center">
+              <RostikMascot mood={dueTodayOrOverdue.length > 0 ? 'caring' : 'happy'} size={68} />
+              <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#252B29]">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    telegramConnected ? 'bg-[#187C7D]' : 'bg-amber-400'
+                  }`}
+                />
+                    {telegramConnected ? (tgRemindersEnabled && telegram.available ? 'Telegram активен' : 'Telegram подключён') : 'Telegram не привязан'}
+              </div>
+              <button
+                onClick={() => setActiveTab('settings')}
+                className="mt-2 text-[11px] font-bold text-[#187C7D] hover:underline"
+              >
+                {telegramConnected ? 'Настроить уведомления →' : 'Подключить бота →'}
+              </button>
+            </div>
+
+            <div
+              onClick={() => setActiveTab('settings')}
+              className="flex items-center gap-3 p-2.5 rounded-2xl bg-[#F7F7F2] hover:bg-[#E1F0ED]/50 cursor-pointer transition-colors"
+            >
+              <div className="w-9 h-9 rounded-full bg-[#F5D7C6] flex items-center justify-center font-bold text-[#252B29] text-sm shrink-0">
+                {userName.charAt(0)}
+              </div>
+              <div className="hidden lg:block overflow-hidden">
+                <div className="text-sm font-bold text-[#252B29] truncate">{userName}</div>
+                <div className="text-[11px] text-[#858C87] truncate">
+                  {plants.length} раст. в саду
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div className="flex-1 flex flex-col min-w-0 pb-24 md:pb-8">
+          <header className="sticky top-0 z-30 bg-white/75 backdrop-blur-md border-b border-[#E6EAE4]/80 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 md:hidden">
+              <div className="w-9 h-9 rounded-xl bg-[#E1F0ED] flex items-center justify-center text-[#187C7D]">
+                <Sprout className="w-5 h-5" />
+              </div>
+              <span className="font-extrabold text-base text-[#252B29]">
+                PlantCare <span className="text-[#187C7D]">AI</span>
+              </span>
+            </div>
+
+            <div className="hidden sm:flex items-center bg-[#F7F7F2] border border-[#E2E7E1] rounded-2xl px-3.5 py-2 w-full max-w-xs lg:max-w-sm focus-within:border-[#187C7D] transition-colors">
+              <Search className="w-4 h-4 text-[#858C87] mr-2.5" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (activeTab !== 'plants' && e.target.value.trim()) {
+                    setActiveTab('plants');
+                  }
+                }}
+                placeholder="Найти монстеру, фикус или вид..."
+                className="bg-transparent text-sm outline-none w-full text-[#252B29] placeholder-[#858C87]"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div
+                className="hidden lg:flex items-center gap-2 bg-[#EAF4EA] border border-[#C6D9C5]/60 px-3.5 py-1.5 rounded-2xl"
+                title="Индекс гармонии сада рассчитывается по регулярности полива и результатам AI-проверок"
+              >
+                <Sparkles className="w-4 h-4 text-[#187C7D]" />
+                <span className="text-xs font-semibold text-[#252B29]">
+                  Гармония сада: <strong className="text-[#187C7D]">{harmonyScore}%</strong>
+                </span>
+              </div>
+
+              <button
+                onClick={() => {
+                  playGardenSound('pop', soundEnabled);
+                  setEveningMode(!eveningMode);
+                }}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#F7F7F2] hover:bg-[#F8EBC4]/60 border border-[#E2E7E1] text-xs font-semibold text-[#252B29] transition-all"
+                title="Переключить атмосферу освещения сада"
+              >
+                {eveningMode ? (
+                  <>
+                    <Moon className="w-4 h-4 text-[#187C7D]" />
+                    <span className="hidden sm:inline">Вечер</span>
+                  </>
+                ) : (
+                  <>
+                    <Sun className="w-4 h-4 text-amber-500" />
+                    <span className="hidden sm:inline">День</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                onClick={() => setSoundEnabled(!soundEnabled)}
+                className="p-2 rounded-2xl bg-[#F7F7F2] hover:bg-[#E1F0ED] border border-[#E2E7E1] text-[#5C6460] transition-colors"
+                title={soundEnabled ? 'Звуки природы включены' : 'Звуки выключены'}
+              >
+                {soundEnabled ? <Volume2 className="w-4 h-4 text-[#187C7D]" /> : <VolumeX className="w-4 h-4" />}
+              </button>
+
+              <button
+                onClick={() => setActiveTab('schedule')}
+                className="relative p-2 rounded-2xl bg-[#F7F7F2] hover:bg-[#E1F0ED] border border-[#E2E7E1] text-[#252B29] transition-colors"
+                title="Напоминания о поливе"
+              >
+                <Bell className="w-4 h-4" />
+                {dueTodayOrOverdue.length > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#E07A5F]" />
+                )}
+              </button>
+            </div>
+          </header>
+
+          <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 pt-6 space-y-6">
+            {/* ------------------------------------------
+                PAGE 01: DASHBOARD / OVERVIEW
+               ------------------------------------------ */}
+            {activeTab === 'overview' && (
+              <div className="space-y-6">
+                <section className="relative rounded-[32px] bg-gradient-to-r from-white via-[#F4FAF5] to-[#E1F0ED]/70 border border-[#DCE6DC] p-6 sm:p-8 shadow-sm overflow-hidden">
+                  <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                    <div className="space-y-3 max-w-xl">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-[#C6D9C5] text-xs font-semibold text-[#187C7D]">
+                        <span>🌿</span>
+                        <span>{eveningMode ? 'Уютный вечер в оранжерее' : 'Доброе утро, хранитель сада'}</span>
+                      </div>
+                      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#252B29] tracking-tight">
+                        Привет, {userName}! Твой зелёный уголок в порядке
+                      </h1>
+                      <p className="text-sm text-[#5C6460] leading-relaxed">
+                        «{MASCOT_TIPS[tipIndex]}»
+                      </p>
+                      <div className="flex flex-wrap items-center gap-3 pt-2">
+                        <button
+                          onClick={() => {
+                            playGardenSound('pop', soundEnabled);
+                            setEditingPlant(null);
+                            setIsAddModalOpen(true);
+                          }}
+                          className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#187C7D] hover:bg-[#136667] text-white text-sm font-bold shadow-md shadow-[#187C7D]/20 active:scale-95 transition-all"
+                        >
+                          <Plus className="w-4 h-4" />
+                          Добавить растение
+                        </button>
+                        <button
+                          onClick={() => {
+                            playGardenSound('pop', soundEnabled);
+                            setActiveTab('analysis');
+                          }}
+                          className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white hover:bg-[#EAF4EA] text-[#187C7D] border border-[#C6D9C5] text-sm font-bold active:scale-95 transition-all"
+                        >
+                          <Scan className="w-4 h-4" />
+                          Запустить AI-анализ
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4 self-center md:self-auto bg-white/70 backdrop-blur-sm px-5 py-3 rounded-[28px] border border-[#E1F0ED]">
+                      <RostikMascot
+                        mood="happy"
+                        size={108}
+                        interactive={true}
+                        onPoke={() => {
+                          playGardenSound('pop', soundEnabled);
+                          setTipIndex((prev) => (prev + 1) % MASCOT_TIPS.length);
+                        }}
+                      />
+                      <div className="text-xs max-w-[130px]">
+                        <div className="font-bold text-[#252B29]">Ростик рядом</div>
+                        <div className="text-[#858C87] mt-0.5">
+                          Нажми на меня для нового совета по уходу
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div
+                    onClick={() => setActiveTab('plants')}
+                    className="bg-white rounded-[26px] p-5 border border-[#E6EAE4] flex items-center gap-4 hover:-translate-y-0.5 transition-all cursor-pointer shadow-sm"
+                  >
+                    <div className="w-12 h-12 rounded-2xl bg-[#EAF4EA] text-[#187C7D] flex items-center justify-center">
+                      <Sprout className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <div className="text-2xl font-extrabold text-[#252B29]">{plants.length}</div>
+                      <div className="text-xs font-medium text-[#858C87]">растений в коллекции</div>
+                    </div>
+                  </div>
+
+                  <div
+                    onClick={() => setActiveTab('schedule')}
+                    className="bg-white rounded-[26px] p-5 border border-[#E6EAE4] flex items-center gap-4 hover:-translate-y-0.5 transition-all cursor-pointer shadow-sm"
+                  >
+                    <div className="w-12 h-12 rounded-2xl bg-[#F5D7C6]/70 text-[#B85D3B] flex items-center justify-center">
+                      <Droplets className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <div className="text-2xl font-extrabold text-[#252B29]">
+                        {dueTodayOrOverdue.length}
+                      </div>
+                      <div className="text-xs font-medium text-[#858C87]">
+                        требуют полива сегодня
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    onClick={() => setActiveTab('history')}
+                    className="bg-white rounded-[26px] p-5 border border-[#E6EAE4] flex items-center gap-4 hover:-translate-y-0.5 transition-all cursor-pointer shadow-sm"
+                  >
+                    <div className="w-12 h-12 rounded-2xl bg-[#F8EBC4]/80 text-[#9C7A1C] flex items-center justify-center">
+                      <Scan className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <div className="text-2xl font-extrabold text-[#252B29]">{history.length}</div>
+                      <div className="text-xs font-medium text-[#858C87]">AI-проверок проведено</div>
+                    </div>
+                  </div>
+                </section>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <div className="lg:col-span-8 space-y-6">
+                    <div className="bg-white rounded-[30px] p-6 border border-[#E6EAE4] shadow-sm">
+                      <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-extrabold text-[#252B29]">Моя коллекция</h2>
+                        <button
+                          onClick={() => setActiveTab('plants')}
+                          className="text-xs font-bold text-[#187C7D] hover:underline flex items-center gap-1"
+                        >
+                          Все растения <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      {enrichedPlants.length === 0 ? (
+                        <div className="text-center py-8">
+                          <RostikMascot mood="sleepy" size={88} />
+                          <p className="text-sm font-semibold text-[#252B29] mt-2">
+                            В саду пока тихо и пусто
+                          </p>
+                          <button
+                            onClick={() => setIsAddModalOpen(true)}
+                            className="mt-3 px-4 py-2 rounded-xl bg-[#187C7D] text-white text-xs font-bold"
+                          >
+                            Добавить первое растение
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {upcomingPlants.slice(0, 3).map((plant) => (
+                            <div
+                              key={plant.id}
+                              onClick={() => openPlantProfile(plant.id)}
+                              className="group rounded-[24px] bg-[#F7F7F2] border border-[#E6EAE4] overflow-hidden cursor-pointer hover:shadow-md hover:-translate-y-1 transition-all duration-300"
+                            >
+                              <div className="relative h-40 overflow-hidden">
+                                <img
+                                  src={plant.image}
+                                  alt={plant.name}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                />
+                                <span
+                                  className={`absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold backdrop-blur-md ${
+                                    plant.status === 'healthy'
+                                      ? 'bg-[#EAF4EA]/90 text-[#187C7D]'
+                                      : 'bg-[#F5D7C6]/95 text-[#9B4729]'
+                                  }`}
+                                >
+                                  {plant.statusLabel}
+                                </span>
+                              </div>
+                              <div className="p-3.5">
+                                <div className="font-bold text-sm text-[#252B29] truncate">
+                                  {plant.name}
+                                </div>
+                                <div className="text-[11px] italic text-[#858C87] truncate">
+                                  {plant.species}
+                                </div>
+                                <div className="mt-2.5 pt-2 border-t border-[#E6EAE4] flex items-center justify-between text-[11px]">
+                                  <span className="text-[#5C6460] flex items-center gap-1">
+                                    <Droplets className="w-3.5 h-3.5 text-[#187C7D]" />
+                      {plant.daysLeft === 0
+                                      ? 'Сегодня'
+                        : formatRuDate(plant.nextWaterDate)}
+                                  </span>
+                                  <span className="font-bold text-[#187C7D]">Профиль →</span>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="bg-white rounded-[30px] p-6 border border-[#E6EAE4] shadow-sm">
+                      <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-extrabold text-[#252B29]">
+                          Последние результаты AI-анализа
+                        </h2>
+                        <button
+                          onClick={() => setActiveTab('history')}
+                          className="text-xs font-bold text-[#187C7D] hover:underline flex items-center gap-1"
+                        >
+                          История <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-3">
+                  {!history.length && <p className="text-xs text-[#858C87]">Пока нет анализов</p>}
+                  {history.slice(0, 2).map((item) => (
+                          <div
+                            key={item.id}
+                            onClick={() => {
+                        setHistoryPlant("");
+                        setSelectedHistoryItem(item);
+                              setActiveTab('history');
+                            }}
+                            className="flex items-center gap-4 p-3 rounded-2xl bg-[#F7F7F2] hover:bg-[#EAF4EA]/60 transition-colors cursor-pointer"
+                          >
+                            <img
+                              src={item.image}
+                              alt={item.plantName}
+                              className="w-14 h-14 rounded-2xl object-cover shrink-0"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-bold text-sm text-[#252B29]">
+                                  {item.plantName}
+                                </span>
+                                <span
+                                  className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold ${
+                                    item.class_id === 'healthy' && !item.lowConfidence
+                                      ? 'bg-[#EAF4EA] text-[#187C7D]'
+                                      : 'bg-[#F5D7C6] text-[#9B4729]'
+                                  }`}
+                                >
+                                  {item.condition}
+                                </span>
+                              </div>
+                              <div className="text-xs text-[#858C87] mt-1">{item.date}</div>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <div className="text-xs font-extrabold text-[#187C7D]">
+                                {item.confidence}%
+                              </div>
+                        <div className="text-[10px] text-[#858C87]">{item.demo ? "пример уверенности" : "уверенность модели"}</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-4 space-y-6">
+                    <div className="bg-white rounded-[30px] p-6 border border-[#E6EAE4] shadow-sm">
+                      <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-extrabold text-[#252B29]">Полив сегодня</h2>
+                        <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#E1F0ED] text-[#187C7D]">
+                    {formatRuDate(TODAY_STR)}
+                        </span>
+                      </div>
+
+                      {dueTodayOrOverdue.length === 0 ? (
+                        <div className="rounded-2xl bg-[#EAF4EA]/70 p-4 flex items-center gap-3">
+                          <RostikMascot mood="happy" size={56} />
+                          <div>
+                            <div className="text-sm font-bold text-[#252B29]">Отлично!</div>
+                            <p className="text-xs text-[#5C6460]">
+                      {upcomingPlants.length ? "Ближайший полив через " + upcomingPlants[0].daysLeft + " дн." : "График появится после добавления растения."}
+                            </p>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          {dueTodayOrOverdue.map((plant) => (
+                            <div
+                              key={plant.id}
+                              className="p-3.5 rounded-2xl bg-[#F5D7C6]/35 border border-[#F5D7C6] flex items-center justify-between gap-3"
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <img
+                                  src={plant.image}
+                                  alt={plant.name}
+                                  className="w-12 h-12 rounded-xl object-cover shrink-0"
+                                />
+                                <div className="min-w-0">
+                                  <div className="font-bold text-sm text-[#252B29] truncate">
+                                    {plant.name}
+                                  </div>
+                                  <div className="text-[11px] text-[#9B4729] font-semibold">
+                                    {plant.daysLeft === 0
+                                      ? 'Пора полить сегодня'
+                                      : `Просрочено на ${Math.abs(plant.daysLeft)} дн.`}
+                                  </div>
+                                </div>
+                              </div>
+                              <button
+                                onClick={() => handleConfirmWatering(plant.id)}
+                                className="px-3.5 py-2 rounded-xl bg-[#187C7D] hover:bg-[#136667] text-white text-xs font-bold shrink-0 active:scale-95 transition-all"
+                              >
+                                Полито
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="rounded-[30px] bg-[#187C7D] text-white p-6 relative overflow-hidden shadow-md">
+                      <div className="relative z-10 max-w-[195px]">
+                        <h3 className="font-extrabold text-base leading-snug">
+                          Проверить листья с помощью AI
+                        </h3>
+                        <p className="text-xs text-[#E1F0ED] mt-1.5 leading-relaxed">
+                          Загрузите фото, чтобы оценить видимые признаки состояния.
+                        </p>
+                        <button
+                          onClick={() => setActiveTab('analysis')}
+                          className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#187C7D] text-xs font-extrabold hover:bg-[#EAF4EA] transition-colors"
+                        >
+                          Открыть сканер <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <div className="absolute right-2 bottom-1">
+                        <RostikMascot mood="curious" size={88} />
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-[30px] p-5 border border-[#E6EAE4] shadow-sm">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-2xl bg-[#E1F0ED] text-[#187C7D] flex items-center justify-center">
+                            <Send className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <div className="text-sm font-extrabold text-[#252B29]">
+                              Telegram-бот
+                            </div>
+                            <div className="text-xs text-[#858C87]">
+                              {telegramConnected
+                                ? `Привязан (${telegramHandle})`
+                                : 'Напоминания о поливе в мессенджер'}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setActiveTab('settings')}
+                        className={`mt-4 w-full py-2.5 rounded-xl text-xs font-bold transition-colors ${
+                          telegramConnected
+                            ? 'bg-[#EAF4EA] text-[#187C7D]'
+                            : 'bg-[#252B29] text-white hover:bg-[#187C7D]'
+                        }`}
+                      >
+                        {telegramConnected ? 'Управление интеграцией' : 'Подключить Telegram'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ------------------------------------------
+                PAGE 02: MY PLANTS
+               ------------------------------------------ */}
+            {activeTab === 'plants' && (
+              <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h1 className="text-2xl font-extrabold text-[#252B29]">Мои растения</h1>
+                    <p className="text-xs text-[#858C87] mt-0.5">
+                      Управляйте коллекцией, интервалами полива и историей наблюдений
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setEditingPlant(null);
+                      setIsAddModalOpen(true);
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#187C7D] hover:bg-[#136667] text-white text-sm font-bold shadow-sm self-start sm:self-auto"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Добавить растение
+                  </button>
+                </div>
+
+                <div className="bg-white rounded-[24px] p-4 border border-[#E6EAE4] flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {[
+                      { id: 'all', label: `Все (${plants.length})` },
+                      { id: 'healthy', label: 'Здоровый вид' },
+                      { id: 'attention', label: 'Требуют внимания' },
+                      { id: 'water', label: 'Скоро полив' }
+                    ].map((f) => (
+                      <button
+                        key={f.id}
+                        onClick={() => setStatusFilter(f.id)}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+                          statusFilter === f.id
+                            ? 'bg-[#187C7D] text-white'
+                            : 'bg-[#F7F7F2] text-[#5C6460] hover:bg-[#EAF4EA]'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs">
+                    <SlidersHorizontal className="w-4 h-4 text-[#858C87]" />
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      className="bg-[#F7F7F2] border border-[#E2E7E1] rounded-xl px-3 py-2 font-semibold text-[#252B29] outline-none"
+                    >
+                      <option value="nextWater">Сначала ближайший полив</option>
+                      <option value="name">По алфавиту</option>
+                      <option value="confidence">По уверенности AI</option>
+                    </select>
+                  </div>
+                </div>
+
+                {filteredPlants.length === 0 ? (
+                  <div className="bg-white rounded-[32px] p-12 border border-[#E6EAE4] text-center space-y-4">
+                    <div className="flex justify-center items-end gap-2">
+                      <RostikMascot mood="sleepy" size={96} />
+                      <SproutGrowthIllustration />
+                    </div>
+                    <h3 className="text-lg font-extrabold text-[#252B29]">
+                      Растения не найдены
+                    </h3>
+                    <p className="text-xs text-[#858C87] max-w-sm mx-auto">
+                      Попробуйте изменить параметры поиска или добавьте новый зелёный экземпляр в свою коллекцию.
+                    </p>
+                    <button
+                      onClick={() => {
+                        setSearchQuery('');
+                        setStatusFilter('all');
+                        setIsAddModalOpen(true);
+                      }}
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#187C7D] text-white text-xs font-bold"
+                    >
+                      <Plus className="w-4 h-4" /> Добавить первое растение
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {filteredPlants.map((plant) => (
+                      <div
+                        key={plant.id}
+                        className="group bg-white rounded-[28px] border border-[#E6EAE4] overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                      >
+                        <div
+                          onClick={() => openPlantProfile(plant.id)}
+                          className="relative h-52 overflow-hidden cursor-pointer"
+                        >
+                          <img
+                            src={plant.image}
+                            alt={plant.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                            <span
+                              className={`px-3 py-1 rounded-full text-[11px] font-bold backdrop-blur-md ${
+                                plant.status === 'healthy'
+                                  ? 'bg-[#EAF4EA]/95 text-[#187C7D]'
+                                  : 'bg-[#F5D7C6]/95 text-[#9B4729]'
+                              }`}
+                            >
+                              {plant.statusLabel}
+                            </span>
+                          </div>
+                          <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-xl bg-white/90 backdrop-blur-md text-[11px] font-semibold text-[#252B29] shadow-sm">
+                            ✨ {plant.personality}
+                          </span>
+                        </div>
+
+                        <div className="p-5 flex-1 flex flex-col justify-between">
+                          <div
+                            onClick={() => openPlantProfile(plant.id)}
+                            className="cursor-pointer"
+                          >
+                            <h3 className="font-extrabold text-base text-[#252B29] group-hover:text-[#187C7D] transition-colors">
+                              {plant.name}
+                            </h3>
+                            <p className="text-xs italic text-[#858C87]">{plant.species}</p>
+
+                            <div className="grid grid-cols-2 gap-2 mt-4 p-3 rounded-2xl bg-[#F7F7F2] text-xs">
+                              <div>
+                                <div className="text-[10px] text-[#858C87]">Последний полив</div>
+                                <div className="font-bold text-[#252B29] mt-0.5">
+                                  {formatRuDate(plant.lastWatered)}
+                                </div>
+                              </div>
+                              <div>
+                                <div className="text-[10px] text-[#858C87]">Следующий полив</div>
+                                <div
+                                  className={`font-bold mt-0.5 ${
+                                    plant.daysLeft <= 0 ? 'text-[#B85D3B]' : 'text-[#187C7D]'
+                                  }`}
+                                >
+                            {plant.daysLeft === 0
+                                    ? 'Сегодня'
+                                    : `${formatRuDate(plant.nextWaterDate)} (${plant.daysLeft} дн.)`}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="mt-4 pt-3 border-t border-[#E6EAE4] flex items-center justify-between gap-2">
+                            <button
+                              onClick={() => handleConfirmWatering(plant.id)}
+                              className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#E1F0ED] hover:bg-[#187C7D] text-[#187C7D] hover:text-white text-xs font-bold transition-colors"
+                            >
+                              <Droplets className="w-3.5 h-3.5" /> Полито
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditingPlant(plant);
+                                setIsAddModalOpen(true);
+                              }}
+                              className="p-2.5 rounded-xl bg-[#F7F7F2] hover:bg-[#F8EBC4] text-[#5C6460] transition-colors"
+                              title="Редактировать"
+                            >
+                              <Edit3 className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => openPlantProfile(plant.id)}
+                              className="p-2.5 rounded-xl bg-[#F7F7F2] hover:bg-[#EAF4EA] text-[#187C7D] transition-colors"
+                              title="Открыть паспорт"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ------------------------------------------
+                PAGE 03: PLANT PROFILE (BOTANICAL PASSPORT)
+               ------------------------------------------ */}
+            {activeTab === 'profile' && activeProfilePlant && (
+              <div className="space-y-6">
+                <button
+                  onClick={() => setActiveTab('plants')}
+                  className="inline-flex items-center gap-2 text-xs font-bold text-[#5C6460] hover:text-[#187C7D]"
+                >
+                  <ArrowLeft className="w-4 h-4" /> Назад к коллекции
+                </button>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <div className="lg:col-span-5 space-y-4">
+                    <div className="bg-white rounded-[32px] p-4 border border-[#E6EAE4] shadow-sm">
+                      <div className="relative h-80 rounded-[24px] overflow-hidden">
+                        <img
+                          src={activeProfilePlant.image}
+                          alt={activeProfilePlant.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute bottom-3 left-3 px-3 py-1.5 rounded-2xl bg-white/90 backdrop-blur-md text-xs font-bold text-[#252B29]">
+                          ✨ {activeProfilePlant.personality}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5 mt-4">
+                        <button
+                          onClick={() => handleConfirmWatering(activeProfilePlant.id)}
+                          className="inline-flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#187C7D] text-white text-xs font-bold hover:bg-[#136667] transition-colors"
+                        >
+                          <Droplets className="w-4 h-4" /> Подтвердить полив
+                        </button>
+                        <button
+                          onClick={() => {
+                          if (isAnalyzing) return showToast("Дождитесь окончания обработки");
+                          resetUpload(activeProfilePlant.id);
+                            setActiveTab('analysis');
+                          }}
+                          className="inline-flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#E1F0ED] text-[#187C7D] text-xs font-bold hover:bg-[#C6D9C5]/60 transition-colors"
+                        >
+                          <Scan className="w-4 h-4" /> Новый AI-анализ
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-7 space-y-6">
+                    <div className="bg-white rounded-[32px] p-6 border border-[#E6EAE4] shadow-sm">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#187C7D]">
+                            Ботанический паспорт
+                          </span>
+                          <h1 className="text-2xl font-extrabold text-[#252B29] mt-1">
+                            {activeProfilePlant.name}
+                          </h1>
+                          <p className="text-sm italic text-[#858C87]">
+                            {activeProfilePlant.species}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => {
+                              setEditingPlant(activeProfilePlant);
+                              setIsAddModalOpen(true);
+                            }}
+                            className="p-2.5 rounded-xl bg-[#F7F7F2] hover:bg-[#F8EBC4] text-[#252B29]"
+                            title="Редактировать параметры"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDeletePlant(activeProfilePlant.id)}
+                            className="p-2.5 rounded-xl bg-[#F4E1E5] hover:bg-red-200 text-[#9B4729]"
+                            title="Удалить растение"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+                        <div className="p-3 rounded-2xl bg-[#F7F7F2]">
+                          <div className="text-[11px] text-[#858C87]">В саду с</div>
+                          <div className="text-xs font-bold text-[#252B29] mt-1">
+                            {activeProfilePlant.addedDate}
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-2xl bg-[#F7F7F2]">
+                          <div className="text-[11px] text-[#858C87]">Интервал полива</div>
+                          <div className="text-xs font-bold text-[#187C7D] mt-1">
+                            Каждые {activeProfilePlant.intervalDays} дн.
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-2xl bg-[#F7F7F2]">
+                          <div className="text-[11px] text-[#858C87]">Последний полив</div>
+                          <div className="text-xs font-bold text-[#252B29] mt-1">
+                            {formatRuDate(activeProfilePlant.lastWatered)}
+                          </div>
+                        </div>
+                        <div className="p-3 rounded-2xl bg-[#EAF4EA]">
+                          <div className="text-[11px] text-[#5C6460]">Следующий полив</div>
+                          <div className="text-xs font-extrabold text-[#187C7D] mt-1">
+                        {activeProfilePlant.daysLeft === 0
+                              ? 'Сегодня'
+                              : formatRuDate(activeProfilePlant.nextWaterDate)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 p-4 rounded-2xl bg-gradient-to-r from-[#EAF4EA]/80 to-[#F7F7F2] border border-[#C6D9C5]/60">
+                        <div className="flex items-center justify-between flex-wrap gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-[#252B29]">
+                              Видимое состояние:
+                            </span>
+                            <span className="px-2.5 py-0.5 rounded-full bg-white text-[#187C7D] text-xs font-bold">
+                              {activeProfilePlant.statusLabel}
+                            </span>
+                          </div>
+                          <span className="text-xs font-bold text-[#187C7D]">
+                      {activeProfilePlant.confidence == null ? "Анализ не проводился" : (activeProfilePlant.demo ? "Уверенность (демо): " : "Уверенность модели: ") + activeProfilePlant.confidence + "%"}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#5C6460] mt-2 leading-relaxed">
+                          {activeProfilePlant.aiSummary}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-[32px] p-6 border border-[#E6EAE4] shadow-sm">
+                      <h3 className="text-base font-extrabold text-[#252B29] mb-4">
+                        История событий растения
+                      </h3>
+                      <div className="space-y-4 border-l-2 border-[#C6D9C5] ml-2.5 pl-5">
+                        {activeProfilePlant.timeline.map((ev) => (
+                      <div key={ev.id} className="relative" onClick={() => {
+                        if (ev.type !== "analysis") return;
+                        setHistoryPlant(activeProfilePlant.id);
+                        setSelectedHistoryItem(history.find(item => item.id === ev.id));
+                        setActiveTab("history");
+                      }}>
+                            <span
+                              className={`absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full border-2 border-white ${
+                                ev.type === 'water'
+                                  ? 'bg-[#187C7D]'
+                                  : ev.type === 'analysis'
+                                  ? 'bg-amber-400'
+                                  : 'bg-[#858C87]'
+                              }`}
+                            />
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-[#252B29]">{ev.title}</span>
+                              <span className="text-[11px] text-[#858C87]">{ev.date}</span>
+                            </div>
+                            <p className="text-xs text-[#5C6460] mt-0.5">{ev.desc}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ------------------------------------------
+                PAGE: PLANT CATALOG
+               ------------------------------------------ */}
+            {activeTab === 'catalog' && (
+              <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-[30px] p-6 border border-[#E6EAE4]">
+                  <div>
+                    <h1 className="text-2xl font-extrabold text-[#252B29]">
+                      Ботанический каталог
+                    </h1>
+                    <p className="text-xs text-[#858C87] mt-1">
+                      Выберите популярное комнатное растение и добавьте в свой сад в один клик
+                    </p>
+                  </div>
+                  <RostikMascot mood="curious" size={76} />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {CATALOG_PLANTS.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-white rounded-[28px] border border-[#E6EAE4] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col"
+                    >
+                      <div className="relative h-44">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 text-[11px] font-bold text-[#187C7D]">
+                          {item.difficulty}
+                        </span>
+                      </div>
+                      <div className="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                          <h3 className="font-extrabold text-sm text-[#252B29]">{item.name}</h3>
+                          <p className="text-[11px] italic text-[#858C87]">{item.species}</p>
+                          <div className="flex flex-wrap gap-1.5 mt-3">
+                            <span className="px-2.5 py-1 rounded-xl bg-[#EAF4EA] text-[#187C7D] text-[10px] font-bold">
+                              {item.tag}
+                            </span>
+                            <span className="px-2.5 py-1 rounded-xl bg-[#F7F7F2] text-[#5C6460] text-[10px] font-semibold">
+                              Полив раз в {item.intervalDays} дн.
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleAddFromCatalog(item)}
+                          className="mt-4 w-full py-2.5 rounded-xl bg-[#187C7D] hover:bg-[#136667] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                        >
+                          <Plus className="w-4 h-4" /> Добавить в мой сад
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ------------------------------------------
+                PAGE 04: AI ANALYSIS (INTERACTIVE SCANNER)
+               ------------------------------------------ */}
+            {activeTab === 'analysis' && (
+              <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h1 className="text-2xl font-extrabold text-[#252B29]">
+                      AI-анализ состояния по фото
+                    </h1>
+                    <p className="text-xs text-[#858C87] mt-0.5">
+                    Модель различает три состояния листьев — здоровый вид, пятна и сухие листья.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 bg-white px-3.5 py-2 rounded-2xl border border-[#E6EAE4]">
+                    <FireflyCompanion size={36} />
+                    <span className="text-xs font-semibold text-[#5C6460]">
+                      Светлячок-сканер готов
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <div className="lg:col-span-6 bg-white rounded-[32px] p-6 border border-[#E6EAE4] shadow-sm space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-xs font-bold text-[#252B29]">
+                        Привязать к растению из коллекции:
+                      </label>
+                      <select
+                        value={analysisTargetPlantId}
+                        disabled={isAnalyzing} onChange={(e) => resetUpload(e.target.value)}
+                        className="bg-[#F7F7F2] border border-[#E2E7E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#187C7D] outline-none"
+                      >
+                        {plants.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div onDragOver={e => e.preventDefault()} onDrop={e => {e.preventDefault(); selectPhoto(e.dataTransfer.files[0]);}}
+                      className="relative rounded-[26px] border-2 border-dashed border-[#C6D9C5] bg-[#F7F7F2] h-80 flex flex-col items-center justify-center overflow-hidden">
+                      {uploadedPreview ? (
+                        <>
+                          <img
+                            src={uploadedPreview}
+                            alt="Предпросмотр листа"
+                            className="w-full h-full object-cover"
+                          />
+
+                          {isAnalyzing && (
+                            <div className="absolute inset-0 bg-[#187C7D]/15 backdrop-blur-[1px]">
+                              <div
+                                className="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#4FD1C5] to-transparent shadow-[0_0_16px_#4FD1C5]"
+                                style={{ animation: 'scanBeam 2s ease-in-out infinite' }}
+                              />
+                              <div className="absolute top-1/3 left-1/3 w-4 h-4 rounded-full border-2 border-white bg-[#187C7D]/70 animate-ping" />
+                              <div className="absolute bottom-1/3 right-1/4 w-4 h-4 rounded-full border-2 border-white bg-amber-300/80 animate-ping" />
+                            </div>
+                          )}
+
+                          {analysisResult && showOpenCvZones && (
+                            <div className="absolute inset-0 pointer-events-none">
+                              {analysisResult.zones.map((z, idx) => (
+                                <div
+                                  key={idx}
+                                  style={{ left: `${z.x}%`, top: `${z.y}%` }}
+                                  className="absolute -translate-x-1/2 -translate-y-1/2"
+                                >
+                                  <div className="w-12 h-12 rounded-full border-2 border-dashed border-white bg-[#187C7D]/25 animate-pulse" />
+                                  <span className="mt-1 inline-block whitespace-nowrap px-2 py-0.5 rounded-lg bg-[#252B29]/85 text-white text-[10px] font-bold">
+                                    {z.label}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="text-center p-6 space-y-3">
+                          <div className="w-14 h-14 rounded-2xl bg-[#E1F0ED] text-[#187C7D] flex items-center justify-center mx-auto">
+                            <Upload className="w-7 h-7" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold text-[#252B29]">
+                              Перетащите фотографию листа сюда
+                            </p>
+                            <p className="text-xs text-[#858C87] mt-1">
+                              Форматы JPG, JPEG, PNG • Хорошее дневное освещение
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <label className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#F7F7F2] hover:bg-[#EAF4EA] border border-[#C6D9C5] text-xs font-bold text-[#252B29] cursor-pointer transition-colors">
+                        <Camera className="w-4 h-4 text-[#187C7D]" />
+                        Выбрать файл
+                        <input
+                          type="file"
+                          accept=".jpg,.jpeg,.png"
+                        disabled={isAnalyzing}
+                        onChange={e => { selectPhoto(e.target.files[0]); e.target.value = ""; }}
+                          className="hidden"
+                        />
+                      </label>
+
+                      <button
+                      disabled={isAnalyzing}
+                      onClick={async () => {
+                        const plant = byPlant.get(analysisTargetPlantId);
+                        if (!plant) return showToast("Сначала добавьте растение");
+                        try {
+                          const response = await fetch(plant.image, {credentials: "omit"});
+                          if (!response.ok) throw new Error();
+                          selectPhoto(await response.blob());
+                        } catch {
+                          showToast("Демо-фото недоступно. Выберите файл.");
+                        }
+                      }}
+                        className="px-4 py-3 rounded-2xl bg-[#F8EBC4]/70 hover:bg-[#F8EBC4] text-xs font-bold text-[#252B29] transition-colors"
+                      >
+                        Взять демо-фото
+                      </button>
+
+                      <button
+                        disabled={!uploadedPreview || isAnalyzing}
+                        onClick={startAiScan}
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-[#187C7D] disabled:opacity-50 hover:bg-[#136667] text-white text-xs font-bold shadow-md transition-all"
+                      >
+                        <Scan className="w-4 h-4" />
+                        {isAnalyzing ? 'Сканируем...' : 'Запустить анализ'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-6 bg-white rounded-[32px] p-6 border border-[#E6EAE4] shadow-sm flex flex-col justify-between">
+                    {isAnalyzing ? (
+                      <div className="my-auto text-center py-10 space-y-4">
+                        <RostikMascot mood="curious" size={115} />
+                        <h3 className="text-lg font-extrabold text-[#252B29]">
+                          Ростик изучает листовую пластину...
+                        </h3>
+                        <p className="text-xs text-[#858C87] max-w-xs mx-auto">
+                          Проверяем снимок на видимые признаки пятен и подсыхания
+                        </p>
+                        <div className="max-w-xs mx-auto bg-[#F7F7F2] h-3 rounded-full overflow-hidden p-0.5 border border-[#E2E7E1]">
+                          <div
+                            className="h-full bg-[#187C7D] rounded-full transition-all duration-200"
+                            style={{ width: `${scanProgress}%` }}
+                          />
+                        </div>
+                        <div className="text-xs font-bold text-[#187C7D]">{scanProgress}%</div>
+                      </div>
+                    ) : analysisResult ? (
+                      <div className="space-y-5">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <RostikMascot
+                              mood={analysisResult.lowConfidence ? 'surprised' : 'excited'}
+                              size={74}
+                            />
+                            <div>
+                              <span className="text-[11px] font-bold text-[#858C87]">
+                        {analysisResult.demo ? "Пример результата" : "Предполагаемое состояние"} · {analysisResult.date}
+                              </span>
+                              <h3 className="text-xl font-extrabold text-[#252B29]">
+                                {analysisResult.condition}
+                              </h3>
+                            </div>
+                          </div>
+
+                          <div className="text-right bg-[#EAF4EA] px-3.5 py-2 rounded-2xl">
+                            <div className="text-lg font-extrabold text-[#187C7D]">
+                              {analysisResult.confidence}%
+                            </div>
+                            <div className="text-[10px] font-semibold text-[#5C6460]">
+                        {analysisResult.demo ? "пример уверенности" : "уверенность модели"}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between bg-[#F7F7F2] px-4 py-2.5 rounded-2xl">
+                          <span className="text-xs font-semibold text-[#252B29] flex items-center gap-2">
+                            <Eye className="w-4 h-4 text-[#187C7D]" />
+                        {analysisResult.zones.length ? "Подсветка зон внимания OpenCV" : "Модель оценивает снимок целиком"}
+                          </span>
+                          <button
+                        disabled={!analysisResult.zones.length} onClick={() => setShowOpenCvZones(!showOpenCvZones)}
+                            className={`px-3 py-1 rounded-xl text-xs font-bold transition-colors ${
+                              showOpenCvZones
+                                ? 'bg-[#187C7D] text-white'
+                                : 'bg-white text-[#5C6460]'
+                            }`}
+                          >
+                        {analysisResult.zones.length > 0 && showOpenCvZones ? "Вкл" : "Выкл"}
+                          </button>
+                        </div>
+
+                        {analysisResult.lowConfidence && (
+                          <div className="p-3.5 rounded-2xl bg-[#F8EBC4]/80 border border-amber-300 flex items-start gap-2.5 text-xs text-[#252B29]">
+                            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                            <span>
+                        <strong>Низкая уверенность:</strong> надёжно определить состояние нельзя.
+                            </span>
+                          </div>
+                        )}
+
+                        <p className="text-xs text-[#5C6460] leading-relaxed">
+                          {analysisResult.summary}
+                        </p>
+
+                        <div className="space-y-2">
+                          <div className="text-xs font-extrabold text-[#252B29]">
+                            Общие рекомендации (отметьте выполненное):
+                          </div>
+                          {analysisResult.recommendations.map((rec, idx) => (
+                            <div
+                              key={idx}
+                              onClick={() =>
+                                setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                              }
+                              className={`p-3 rounded-2xl border text-xs flex items-center gap-3 cursor-pointer transition-all ${
+                                checkedSteps[idx]
+                                  ? 'bg-[#EAF4EA] border-[#187C7D]/40 line-through text-[#858C87]'
+                                  : 'bg-[#F7F7F2] border-transparent text-[#252B29]'
+                              }`}
+                            >
+                              <div
+                                className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 ${
+                                  checkedSteps[idx]
+                                    ? 'bg-[#187C7D] text-white'
+                                    : 'bg-white border border-[#C6D9C5]'
+                                }`}
+                              >
+                                {checkedSteps[idx] && <Check className="w-3.5 h-3.5" />}
+                              </div>
+                              <span>{rec}</span>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="p-3 rounded-2xl bg-[#F4E1E5]/60 text-[11px] text-[#5C6460] flex items-start gap-2">
+                          <Info className="w-4 h-4 text-[#9B4729] shrink-0 mt-0.5" />
+                          <span>
+                        Оценка по фото ориентировочная. Влажность почвы, точную причину болезни и потребность в поливе по снимку определить нельзя.
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="my-auto text-center py-8 space-y-3">
+                        <RostikMascot mood="happy" size={105} />
+                        <h3 className="text-base font-extrabold text-[#252B29]">
+                      Готов к анализу
+                        </h3>
+                        <p className="text-xs text-[#858C87] max-w-sm mx-auto leading-relaxed">
+                      Здоровый вид, пятна или сухие листья. Модель обучена на листьях лимона и тыквы. JPG, JPEG или PNG до 10 МБ.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ------------------------------------------
+                PAGE 05: ANALYSIS HISTORY + BEFORE/AFTER
+               ------------------------------------------ */}
+            {activeTab === 'history' && (
+              <div className="space-y-6">
+                <div>
+                  <h1 className="text-2xl font-extrabold text-[#252B29]">История анализов</h1>
+                  <p className="text-xs text-[#858C87] mt-0.5">
+                    Журнал всех визуальных проверок и сравнение состояния листьев в динамике
+                  </p>
+              <select aria-label="История растения" value={historyPlant}
+                onChange={e => {setHistoryPlant(e.target.value); setSelectedHistoryItem(null);}}
+                className="bg-[#F7F7F2] border border-[#E2E7E1] rounded-xl px-3 py-1.5 text-xs font-bold text-[#187C7D] outline-none">
+                <option value="">Все растения</option>
+                {plants.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </div>
+
+                {selectedHistoryItem && (
+                  <div className="bg-white rounded-[32px] p-6 border border-[#C6D9C5] shadow-md space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-[11px] font-bold text-[#187C7D] uppercase">
+                          Сравнение динамики «Было / Стало»
+                        </span>
+                        <h3 className="text-lg font-extrabold text-[#252B29]">
+                          {selectedHistoryItem.plantName} — {selectedHistoryItem.condition}
+                        </h3>
+                      </div>
+                      <button
+                        onClick={() => setSelectedHistoryItem(null)}
+                        className="p-2 rounded-xl bg-[#F7F7F2] hover:bg-[#F4E1E5]"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                      <div className="md:col-span-6 relative h-64 rounded-[24px] overflow-hidden select-none border border-[#E6EAE4]">
+                        <img
+                          src={selectedHistoryItem.image}
+                          alt="Текущий скан"
+                          className="w-full h-full object-cover"
+                        />
+                        <div
+                          className="absolute inset-0 overflow-hidden"
+                          style={{ width: `${compareSlider}%` }}
+                        >
+                          <img
+                            src={selectedHistoryItem.prevImage}
+                            alt="Предыдущий скан"
+                            className="w-full h-full object-cover max-w-none"
+                            style={{ width: '100%' }}
+                          />
+                        </div>
+                        <div
+                          className="absolute top-0 bottom-0 w-0.5 bg-white shadow"
+                          style={{ left: `${compareSlider}%` }}
+                        />
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/55 text-white text-[10px] font-bold">
+                          Ранее
+                        </span>
+                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#187C7D]/90 text-white text-[10px] font-bold">
+                          Текущий скан
+                        </span>
+                      </div>
+
+                      <div className="md:col-span-6 space-y-3">
+                        <label className="block text-xs font-bold text-[#252B29]">
+                          Потяните ползунок для сравнения снимков ({compareSlider}%):
+                        </label>
+                        <input
+                          type="range"
+                          min="5"
+                          max="95"
+                          value={compareSlider}
+                          onChange={(e) => setCompareSlider(Number(e.target.value))}
+                          className="w-full accent-[#187C7D]"
+                        />
+                        <p className="text-xs text-[#5C6460] leading-relaxed">
+                          {selectedHistoryItem.summary}
+                        </p>
+                        <div className="text-xs font-bold text-[#187C7D]">
+                          {selectedHistoryItem.demo ? "Пример уверенности" : "Уверенность модели"}: {selectedHistoryItem.confidence}% • {selectedHistoryItem.date}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-3">
+                {!visibleHistory.length && <p className="text-xs text-[#858C87]">Нет анализов для показа</p>}
+                {visibleHistory.map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => setSelectedHistoryItem(item)}
+                      className="bg-white rounded-[26px] p-4 border border-[#E6EAE4] hover:border-[#187C7D]/50 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
+                    >
+                      <div className="flex items-center gap-4">
+                        <img
+                          src={item.image}
+                          alt={item.plantName}
+                          className="w-16 h-16 rounded-2xl object-cover shrink-0"
+                        />
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-extrabold text-sm text-[#252B29]">
+                              {item.plantName}
+                            </h3>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                item.class_id === 'healthy' && !item.lowConfidence
+                                  ? 'bg-[#EAF4EA] text-[#187C7D]'
+                                  : 'bg-[#F5D7C6] text-[#9B4729]'
+                              }`}
+                            >
+                              {item.condition}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#5C6460] mt-1 line-clamp-1">{item.summary}</p>
+                          <span className="text-[11px] text-[#858C87]">{item.date}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-t-0 pt-3 sm:pt-0">
+                        <div className="text-left sm:text-right">
+                          <div className="text-sm font-extrabold text-[#187C7D]">
+                            {item.confidence}%
+                          </div>
+                        <div className="text-[10px] text-[#858C87]">{item.demo ? "пример уверенности" : "уверенность модели"}</div>
+                        </div>
+                        <span className="px-3 py-2 rounded-xl bg-[#F7F7F2] text-xs font-bold text-[#187C7D]">
+                          Сравнить →
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ------------------------------------------
+                PAGE 06: CARE SCHEDULE (WATERING CALENDAR)
+               ------------------------------------------ */}
+            {activeTab === 'schedule' && (
+              <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-[30px] p-6 border border-[#E6EAE4]">
+                  <div>
+                    <h1 className="text-2xl font-extrabold text-[#252B29]">График полива</h1>
+                    <p className="text-xs text-[#858C87] mt-1">
+                      Расчёт дат выполняется строго по указанному вами интервалу и последнему поливу
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3 bg-[#E1F0ED]/60 px-4 py-2.5 rounded-2xl">
+                    <DewdropCompanion size={42} />
+                    <div className="text-xs">
+                      <div className="font-bold text-[#252B29]">Капелька-росинка</div>
+                      <div className="text-[#5C6460]">
+                        {dueTodayOrOverdue.length > 0
+                          ? `Ждут полива: ${dueTodayOrOverdue.length}`
+                          : 'Все горшочки напоены!'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-[30px] p-6 border border-[#E6EAE4] shadow-sm">
+                  <div className="flex items-center justify-between mb-4">
+                <h2 className="text-base font-extrabold text-[#252B29]">{new Date(addDays(TODAY_STR, calendarDayOffset) + "T12:00:00").toLocaleDateString("ru-RU", {month:"long", year:"numeric"})}</h2>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setCalendarDayOffset((d) => d - 7)}
+                        className="p-2 rounded-xl bg-[#F7F7F2] hover:bg-[#EAF4EA]"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => setCalendarDayOffset(0)}
+                        className="px-3 py-1.5 rounded-xl bg-[#F7F7F2] text-xs font-bold text-[#187C7D]"
+                      >
+                        Сегодня
+                      </button>
+                      <button
+                        onClick={() => setCalendarDayOffset((d) => d + 7)}
+                        className="p-2 rounded-xl bg-[#F7F7F2] hover:bg-[#EAF4EA]"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-7 gap-2 sm:gap-3">
+                    {Array.from({ length: 7 }).map((_, i) => {
+                      const dayDate = addDays(TODAY_STR, calendarDayOffset + i);
+                      const isToday = dayDate === TODAY_STR;
+                      const plantsOnDay = enrichedPlants.filter(
+                        (p) => p.nextWaterDate === dayDate
+                      );
+                      const weekdays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+                      const dObj = new Date(dayDate + 'T12:00:00');
+
+                      return (
+                        <div
+                          key={dayDate}
+                          className={`rounded-2xl p-3 text-center border transition-all ${
+                            isToday
+                              ? 'bg-[#187C7D] text-white border-[#187C7D] shadow-md'
+                              : plantsOnDay.length > 0
+                              ? 'bg-[#EAF4EA]/80 border-[#C6D9C5] text-[#252B29]'
+                              : 'bg-[#F7F7F2] border-transparent text-[#5C6460]'
+                          }`}
+                        >
+                          <div className="text-[11px] opacity-80">
+                            {weekdays[dObj.getDay()]}
+                          </div>
+                          <div className="text-lg font-extrabold mt-0.5">{dObj.getDate()}</div>
+                          <div className="mt-2 flex justify-center gap-1 min-h-[10px]">
+                            {plantsOnDay.map((p) => (
+                              <span
+                                key={p.id}
+                                title={p.name}
+                                className={`w-2 h-2 rounded-full ${
+                                  isToday ? 'bg-[#F8EBC4]' : 'bg-[#187C7D]'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-[30px] p-6 border border-[#E6EAE4] shadow-sm space-y-3">
+                  <h2 className="text-base font-extrabold text-[#252B29] mb-2">
+                    Предстоящие поливы по коллекции
+                  </h2>
+                  {upcomingPlants.map((plant) => (
+                    <div
+                      key={plant.id}
+                      className="p-4 rounded-2xl bg-[#F7F7F2] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    >
+                      <div className="flex items-center gap-3.5">
+                        <img
+                          src={plant.image}
+                          alt={plant.name}
+                          className="w-14 h-14 rounded-2xl object-cover"
+                        />
+                        <div>
+                          <div className="font-extrabold text-sm text-[#252B29]">
+                            {plant.name}
+                          </div>
+                          <div className="text-xs text-[#858C87]">
+                            Интервал: каждые {plant.intervalDays} дн. • Последний полив:{' '}
+                            {formatRuDate(plant.lastWatered)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-3">
+                        <span
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
+                            plant.daysLeft <= 0
+                              ? 'bg-[#F5D7C6] text-[#9B4729]'
+                              : 'bg-white text-[#187C7D]'
+                          }`}
+                        >
+                          {plant.daysLeft <= 0
+                            ? 'Пора полить'
+                            : `${formatRuDate(plant.nextWaterDate)} (через ${plant.daysLeft} дн.)`}
+                        </span>
+
+                        <button
+                          onClick={() => handleConfirmWatering(plant.id)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#187C7D] hover:bg-[#136667] text-white text-xs font-bold active:scale-95 transition-all"
+                        >
+                          <Droplets className="w-3.5 h-3.5" /> Полито
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ------------------------------------------
+                PAGE 07: SETTINGS & TELEGRAM
+               ------------------------------------------ */}
+            {activeTab === 'settings' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-6 bg-white rounded-[32px] p-6 border border-[#E6EAE4] shadow-sm space-y-5">
+                  <h2 className="text-xl font-extrabold text-[#252B29]">Настройки профиля</h2>
+
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-3xl bg-[#F5D7C6] flex items-center justify-center text-2xl font-extrabold text-[#252B29]">
+                      {userName.charAt(0)}
+                    </div>
+                    <div>
+                      <div className="font-bold text-base text-[#252B29]">{userName}</div>
+                    <div className="text-xs text-[#858C87]">Личный аккаунт</div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-xs font-bold text-[#252B29] mb-1">
+                      Логин
+                      </label>
+                      <input
+                        type="text"
+                        value={userName}
+                      readOnly
+                        className="w-full px-4 py-2.5 rounded-2xl bg-[#F7F7F2] border border-[#E2E7E1] text-sm outline-none focus:border-[#187C7D]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-[#E6EAE4] flex items-center justify-between">
+                  <span className="text-xs text-[#858C87]">Активная сессия</span>
+                    <button
+                    onClick={() => onLogout().catch(e => showToast(e.message))}
+                      className="px-4 py-2 rounded-xl bg-[#F4E1E5] text-[#9B4729] text-xs font-bold"
+                    >
+                      Выйти из аккаунта
+                    </button>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-6 bg-white rounded-[32px] p-6 border border-[#E6EAE4] shadow-sm space-y-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="text-[11px] font-bold text-[#187C7D] uppercase">
+                        Aiogram Bot Integration
+                      </span>
+                      <h2 className="text-xl font-extrabold text-[#252B29] mt-0.5">
+                        Уведомления в Telegram
+                      </h2>
+                    </div>
+                    <RostikMascot mood={telegramConnected ? 'excited' : 'caring'} size={76} />
+                  </div>
+
+                  <div
+                    className={`p-4 rounded-2xl border ${
+                      telegramConnected
+                        ? 'bg-[#EAF4EA] border-[#C6D9C5]'
+                        : 'bg-[#F7F7F2] border-[#E2E7E1]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#252B29]">Статус подключения:</span>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold ${
+                          telegramConnected
+                            ? 'bg-[#187C7D] text-white'
+                            : 'bg-[#F8EBC4] text-[#252B29]'
+                        }`}
+                      >
+                        {telegramConnected ? 'Подключено' : 'Не подключено'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#5C6460] mt-2 leading-relaxed">
+                      {!telegram.available
+                        ? "Telegram недоступен. Проверьте подключение и настройку бота на сервере."
+                        : telegramConnected
+                          ? "Аккаунт " + telegramHandle + (tgRemindersEnabled ? ". Напоминания с 10:00 по времени сервера." : ". Напоминания выключены.")
+                          : link ? "Нажмите «Открыть Telegram», затем «Запустить». Ссылка одноразовая, действует 10 минут. Не пересылайте её."
+                          : "Получите персональную ссылку и откройте её в своём Telegram."}
+                    </p>
+                  </div>
+
+                  {!telegramConnected ? (
+                    <div className="space-y-3">
+                      <input
+                        type="text"
+                        value={link}
+                        readOnly onClick={e => e.target.select()}
+                        placeholder="Одноразовая ссылка"
+                        className="w-full px-4 py-2.5 rounded-2xl bg-[#F7F7F2] border border-[#E2E7E1] text-sm outline-none"
+                      />
+                      <button
+                        disabled={savingTelegram}
+                        onClick={() => link ? window.open(link, "_blank", "noopener,noreferrer") : changeTelegram("POST")}
+                        className="w-full py-3 rounded-2xl bg-[#187C7D] hover:bg-[#136667] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+                      >
+                        <Send className="w-4 h-4" /> {link ? "Открыть Telegram" : "Подключить Telegram-бота"}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <label className="flex items-center justify-between p-3 rounded-2xl bg-[#F7F7F2] cursor-pointer">
+                        <span className="text-xs font-bold text-[#252B29]">
+                          Напоминать утром в день полива
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={tgRemindersEnabled}
+                          disabled={savingTelegram}
+                          onChange={e => changeTelegram("PUT", { enabled: e.target.checked })}
+                          className="accent-[#187C7D] w-4 h-4"
+                        />
+                      </label>
+                      <button
+                      disabled={savingTelegram}
+                      onClick={() => changeTelegram("DELETE")}
+                        className="w-full py-2.5 rounded-2xl bg-[#F4E1E5] text-[#9B4729] text-xs font-bold"
+                      >
+                        Отключить Telegram
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      </div>
+
+      <nav className="md:hidden fixed bottom-3 left-3 right-3 z-40 bg-white/95 backdrop-blur-md border border-[#E2E7E1] rounded-[28px] px-2 py-2 shadow-xl flex items-center justify-around">
+        {[
+          { id: 'overview', label: 'Главная', icon: Home },
+          { id: 'plants', label: 'Растения', icon: Sprout },
+          { id: 'analysis', label: 'AI-скан', icon: Scan },
+          { id: 'schedule', label: 'Поливы', icon: CalendarIcon },
+          { id: 'settings', label: 'Ещё', icon: Settings }
+        ].map((item) => {
+          const Icon = item.icon;
+          const isActive =
+            activeTab === item.id || (activeTab === 'profile' && item.id === 'plants');
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all ${
+                isActive ? 'bg-[#E1F0ED] text-[#187C7D]' : 'text-[#858C87]'
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span className="text-[10px] font-bold">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {isAddModalOpen && (
+        <PlantFormModal
+          initialData={editingPlant}
+          onClose={() => {
+            setIsAddModalOpen(false);
+            setEditingPlant(null);
+          }}
+          onSave={handleSavePlant}
+        />
+      )}
+    </div>
+  );
+}
+
+function PlantFormModal({ initialData, onClose, onSave }) {
+  const [name, setName] = useState(initialData?.name || '');
+  const [species, setSpecies] = useState(initialData?.species || '');
+  const [intervalDays, setIntervalDays] = useState(initialData?.intervalDays || 5);
+  const [lastWatered, setLastWatered] = useState(initialData?.lastWatered || TODAY_STR);
+  const [personality, setPersonality] = useState(
+    initialData?.personality || 'Любит утренний свет'
+  );
+  const [image, setImage] = useState(initialData?.image === "/static/plant.svg" ? "" :
+    initialData?.image || 'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=800&q=80');
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (saving) return;
+    if (!name.trim()) return setError("Укажите название растения");
+    setSaving(true);
+    try {
+      await onSave({ name: name.trim(), species: species.trim(), intervalDays: Number(intervalDays),
+        lastWatered, personality, image: image.trim() });
+    } catch (error) {
+      setError(error.message);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#252B29]/30 backdrop-blur-xs p-4">
+      <div className="bg-white rounded-[32px] max-w-md w-full p-6 border border-[#E6EAE4] shadow-2xl space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-extrabold text-[#252B29]">
+          {initialData?.id ? 'Редактировать растение' : 'Новое растение в саду'}
+          </h3>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-xl bg-[#F7F7F2] hover:bg-[#F4E1E5]"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
+          <div>
+            <label className="block font-bold text-[#252B29] mb-1">Название растения *</label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Например, Монстера Альба"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7F2] border border-[#E2E7E1] outline-none focus:border-[#187C7D]"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-[#252B29] mb-1">Ботанический вид</label>
+              <input
+                type="text"
+                value={species}
+                onChange={(e) => setSpecies(e.target.value)}
+                placeholder="Monstera deliciosa"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7F2] border border-[#E2E7E1] outline-none"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-[#252B29] mb-1">Интервал полива (дн.)</label>
+              <input
+                type="number" required
+                min="1"
+                max="60"
+                value={intervalDays}
+                onChange={(e) => setIntervalDays(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7F2] border border-[#E2E7E1] outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-[#252B29] mb-1">Последний полив</label>
+              <input
+                type="date" required
+                value={lastWatered}
+                onChange={(e) => setLastWatered(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7F2] border border-[#E2E7E1] outline-none"
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-[#252B29] mb-1">Характер / особенность</label>
+              <input
+                type="text"
+                value={personality}
+                onChange={(e) => setPersonality(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7F2] border border-[#E2E7E1] outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-bold text-[#252B29] mb-1">Ссылка на фото</label>
+            <input
+              type="text"
+              value={image}
+              onChange={(e) => setImage(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F7F2] border border-[#E2E7E1] outline-none"
+            />
+          </div>
+          {error && <p role="alert" className="text-[#B85D3B]">{error}</p>}
+          <div className="pt-2 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2.5 rounded-xl bg-[#F7F7F2] font-bold text-[#5C6460]"
+            >
+              Отмена
+            </button>
+            <button
+              type="submit" disabled={saving}
+              className="px-5 py-2.5 rounded-xl bg-[#187C7D] text-white font-bold hover:bg-[#136667]"
+            >
+              Сохранить
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<Account />);
+  </script>
+</body>
+</html>
